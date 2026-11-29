@@ -286,7 +286,8 @@ type ClientConfig struct {
 	// have been bound by an impostor, which would otherwise receive the CLI's
 	// commands. Forbidden for TCP, where the server's certificate is the
 	// check. On a platform without peer credentials (Windows, and the BSDs
-	// other than FreeBSD) the uid cannot be read and is not checked.
+	// other than FreeBSD), or when the lookup fails, the uid cannot be read
+	// and Dial refuses the server: unknown is never trusted.
 	ServerUID *uint32
 }
 

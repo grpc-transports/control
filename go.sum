@@ -1,3 +1,5 @@
+github.com/go-authn/peercred v0.1.0 h1:0uR80wElCCx1ImD1wtjtafT/7SW+5+5DuoEpMI0JK2w=
+github.com/go-authn/peercred v0.1.0/go.mod h1:2jlpc9CX/SHBv1OOqOuAgld5Yo8KahKe7VeSrsbpyFo=
 github.com/golang/protobuf v1.5.4 h1:i7eJL8qZTpSEXOPTxNKhASYpMn+8e5Q6AdndVa1dWek=
 github.com/golang/protobuf v1.5.4/go.mod h1:lnTiLA8Wa4RWRcIUkrtSVa5nRhsEGBg48fD6rSs7xps=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=

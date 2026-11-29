@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"google.golang.org/grpc"
 )
 
 const isWindows = runtime.GOOS == "windows"
@@ -107,11 +109,24 @@ func TestUnixRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer cc.Close()
+	if isWindows {
+		wantWindowsRefusal(t, cc)
+		return
+	}
 	if err := healthCheck(t, cc); err != nil {
 		t.Fatal(err)
 	}
 	if caller, _ := rec.last(t); caller != wantCaller() {
 		t.Fatalf("Caller = %q, want %q", caller, wantCaller())
+	}
+}
+
+// wantWindowsRefusal: Windows names no peer for a unix socket, so Dial sends
+// nothing to a server it cannot identify (fail closed).
+func wantWindowsRefusal(t *testing.T, cc *grpc.ClientConn) {
+	t.Helper()
+	if err := healthCheck(t, cc); err == nil || !strings.Contains(err.Error(), "cannot read the uid") {
+		t.Fatalf("Dial over a unix socket on Windows: %v, want the refusal", err)
 	}
 }
 
@@ -157,6 +172,10 @@ func TestUnixStaleSocketIsRemoved(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer cc.Close()
+	if isWindows {
+		wantWindowsRefusal(t, cc)
+		return
+	}
 	if err := healthCheck(t, cc); err != nil {
 		t.Fatalf("the new listener does not answer where the stale socket was: %v", err)
 	}

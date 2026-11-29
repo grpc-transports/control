@@ -67,7 +67,7 @@ cc, err := control.Dial(control.ClientConfig{Target: "admin.example.org:8443",
 
 **The peer uid comes from the kernel** at connection time — `SO_PEERCRED` on Linux, `LOCAL_PEERCRED` (what `getpeereid(3)` uses) on darwin and FreeBSD — and a client cannot forge it.
 
-**The client checks who is listening.** `Dial` reads the uid of the process behind the socket the same way and refuses to send anything unless it is the client's own uid, root's, or `ClientConfig.ServerUID` (a uid trusted in addition, for a daemon running as its own account). A socket in a directory others can write could have been bound first by an impostor; the RPC then fails naming the uid found. Where the platform has no peer credentials (Windows, the BSDs other than FreeBSD) the uid is not checked: keep the socket in a directory only trusted accounts can write.
+**The client checks who is listening.** `Dial` reads the uid of the process behind the socket the same way and refuses to send anything unless it is the client's own uid, root's, or `ClientConfig.ServerUID` (a uid trusted in addition, for a daemon running as its own account). A socket in a directory others can write could have been bound first by an impostor; the RPC then fails naming the uid found. The uid is read by [go-authn/peercred](https://github.com/go-authn/peercred) and the check **fails closed**: where the platform has no peer credentials (Windows, the BSDs other than FreeBSD) or the lookup fails, `Dial` refuses the server instead of trusting it. Use an mTLS target there.
 
 ```go
 uid := uint32(997) // the daemon's account
@@ -86,8 +86,8 @@ The server requires and verifies a client certificate against `ClientCAFile` (`t
 |---|---|---|
 | Linux | `uid=` via `SO_PEERCRED` | 0600, never exposed |
 | darwin, FreeBSD | `uid=` via `LOCAL_PEERCRED` | 0600, never exposed |
-| other unixes | `unix` | 0600, never exposed |
-| Windows | `unix` — there is no uid | none: who may connect is the ACL the socket inherits from its directory, so put it in one only the daemon's account can open |
+| other unixes | `unix`; `Dial` refuses (no peer uid) | 0600, never exposed |
+| Windows | `unix` — there is no uid; `Dial` refuses | none: who may connect is the ACL the socket inherits from its directory, so put it in one only the daemon's account can open |
 
 ## Sibling
 

@@ -1,8 +1,9 @@
 module github.com/grpc-transports/control
 
-go 1.27.2
+go 1.27.3
 
 require (
+	github.com/go-authn/peercred v0.1.0
 	golang.org/x/sys v0.50.0
 	google.golang.org/grpc v1.85.0
 )
