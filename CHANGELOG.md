@@ -7,6 +7,26 @@ and this project aims to adhere to [Semantic Versioning](https://semver.org/spec
 
 ## [Unreleased]
 
+### Security
+
+- `Dial` over a unix socket now **fails closed**. The server's peer uid was
+  read by a private copy of the peer-credential code that waved every server
+  through on systems other than Linux, macOS and FreeBSD (Windows, OpenBSD,
+  NetBSD, ...): an unknown peer was treated as trusted, so an impostor that
+  bound the socket first received the CLI's commands. The copy is deleted;
+  the uid now comes from [go-authn/peercred](https://github.com/go-authn/peercred)
+  v0.1.0, and any lookup failure or unsupported system refuses the server
+  ("cannot read the uid of the server behind the socket"). Callers on
+  affected systems are exposed up to v0.1.1.
+
+### Changed
+
+- **Breaking (pre-v1):** on Windows and the BSDs other than FreeBSD,
+  `Dial` to a unix socket is now refused, since no peer uid can be named
+  there. TCP/mTLS targets are unaffected, and `Listen` still binds unix
+  sockets everywhere.
+- Requires Go 1.27.3 (peercred's floor).
+
 ## [v0.1.1] — 2026-10-01
 
 ### Added
