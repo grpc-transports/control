@@ -16,9 +16,9 @@ import (
 // stubPeerUID makes the peer lookup answer as f does, for one test.
 func stubPeerUID(t *testing.T, f func(net.Conn) (uint32, error)) {
 	t.Helper()
-	old := peerUIDOf
-	peerUIDOf = f
-	t.Cleanup(func() { peerUIDOf = old })
+	old := *peerLookup.Load()
+	setPeerLookup(f)
+	t.Cleanup(func() { setPeerLookup(old) })
 }
 
 // A system whose peer cannot be named (what peercred reports on every
